@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Found My Park - رواف</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --dark: #0f172a;
+            --gold: #fbbf24;
+            --bg: #f1f5f9;
+            --white: #ffffff;
+            --red: #ef4444;
+            --green: #22c55e;
+            --slate: #64748b;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--dark);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 375px;
+            height: 750px;
+            background: var(--bg);
+            border-radius: 40px;
+            position: relative;
+            overflow: hidden;
+            border: 8px solid #1e293b;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+        }
+
+        /* شاشة البداية الفخمة */
+        #splash {
+            position: absolute;
+            inset: 0;
+            background: var(--dark);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            transition: 1s ease-in-out;
+        }
+
+        .car-icon {
+            font-size: 60px;
+            color: var(--gold);
+            filter: drop-shadow(0 0 10px var(--gold));
+            animation: drive 2s infinite ease-in-out;
+        }
+
+        @keyframes drive {
+            0% { transform: translateX(80px); opacity: 0; }
+            50% { transform: translateX(0); opacity: 1; }
+            100% { transform: translateX(-80px); opacity: 0; }
+        }
+
+        /* القائمة الرئيسية */
+        .page { display: none; height: 100%; overflow-y: auto; padding: 20px; box-sizing: border-box; }
+        .active-page { display: block; }
+
+        .header { text-align: center; margin-bottom: 25px; }
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .card {
+            background: var(--white);
+            padding: 15px;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .card:hover { transform: scale(1.02); border-color: var(--gold); }
+        .card i { font-size: 24px; color: var(--dark); margin-bottom: 8px; display: block; }
+        .card span { font-size: 13px; font-weight: 700; color: var(--dark); }
+
+        /* خريطة المواقف المتطورة */
+        .parking-map { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px; }
+        .spot {
+            height: 60px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+            color: white;
+            position: relative;
+        }
+        .s-available { background: var(--green); cursor: pointer; }
+        .s-occupied { background: var(--slate); opacity: 0.4; cursor: not-allowed; }
+        .gate-line { grid-column: span 4; background: #334155; color: white; text-align: center; font-size: 10px; padding: 4px; border-radius: 4px; margin: 10px 0; }
+        .vip { border: 2px solid var(--gold); }
+
+        /* مودال الحجز */
+        .modal {
+            position: absolute; bottom: -100%; left: 0; width: 100%;
+            background: var(--white); border-radius: 30px 30px 0 0;
+            padding: 25px; box-sizing: border-box; transition: 0.4s; z-index: 2000;
+            box-shadow: 0 -10px 40px rgba(0,0,0,0.3);
+        }
+        .modal.active { bottom: 0; }
+
+        .btn {
+            width: 100%; padding: 12px; border: none; border-radius: 12px;
+            font-weight: bold; cursor: pointer; margin-top: 10px;
+        }
+        .btn-gold { background: var(--gold); color: var(--dark); }
+        .btn-outline { background: #f8fafc; border: 1px solid #cbd5e1; }
+
+        /* تنسيق الخدمات والفواتير */
+        .item-row {
+            background: white; padding: 15px; border-radius: 15px; 
+            margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <div id="splash">
+        <div class="car-icon"><i class="fas fa-car-side"></i></div>
+        <h1 style="letter-spacing: 3px; font-size: 20px;">FOUND MY PARK</h1>
+        <p style="font-size: 12px; color: var(--gold);">By RAWAF</p>
+        <button class="btn-gold" style="width: 150px;" onclick="closeSplash()">دخول</button>
+    </div>
+
+    <div id="pg-home" class="page active-page">
+        <div class="header">
+            <h3 style="margin:0;">Found My Park</h3>
+            <small>أهلاً نورة العيسى</small>
+        </div>
+        <div class="menu-grid">
+            <div class="card" onclick="openPage('pg-locs')"><i class="fas fa-parking"></i><span>حجز موقف</span></div>
+            <div class="card" onclick="openPage('pg-bills')"><i class="fas fa-receipt"></i><span>الفواتير</span></div>
+            <div class="card" onclick="openPage('pg-profile')"><i class="fas fa-user"></i><span>الملف</span></div>
+            <div class="card" onclick="openPage('pg-serv')"><i class="fas fa-concierge-bell"></i><span>خدمات</span></div>
+            <div class="card" onclick="openPage('pg-tickets')"><i class="fas fa-shield-alt"></i><span>المخالفات</span></div>
+            <div class="card" onclick="openPage('pg-founder')" style="background:var(--dark);"><i class="fas fa-gem" style="color:var(--gold)"></i><span style="color:white">المؤسس</span></div>
+        </div>
+    </div>
+
+    <div id="pg-locs" class="page">
+        <div onclick="openPage('pg-home')" style="cursor:pointer; margin-bottom:15px;"><i class="fas fa-arrow-right"></i> رجوع</div>
+        <h4>اختر الموقع</h4>
+        <div class="item-row" onclick="initMap('رياض بارك')">رياض بارك <i class="fas fa-chevron-left"></i></div>
+        <div class="item-row" onclick="initMap('كافد')">كافد KAFD <i class="fas fa-chevron-left"></i></div>
+        <div class="item-row" onclick="initMap('المطار')">المطار <i class="fas fa-chevron-left"></i></div>
+        <div class="item-row" onclick="initMap('البوليفارد')">البوليفارد <i class="fas fa-chevron-left"></i></div>
+    </div>
+
+    <div id="pg-map" class="page">
+        <div onclick="openPage('pg-locs')" style="cursor:pointer; margin-bottom:15px;"><i class="fas fa-arrow-right"></i> الوجهات</div>
+        <h4 id="loc-title">المواقف</h4>
+        <div class="gate-line">المدخل الرئيسي (قريب من البوابات)</div>
+        <div class="parking-map">
+            <div class="spot s-available vip" onclick="showBooking('A-01')">A-01</div>
+            <div class="spot s-occupied vip">A-02</div>
+            <div class="spot s-available vip" onclick="showBooking('A-03')">A-03</div>
+            <div class="spot s-available vip" onclick="showBooking('A-04')">A-04</div>
+        </div>
+        <div class="gate-line">المنطقة العامة</div>
+        <div class="parking-map">
+            <div class="spot s-available" onclick="showBooking('B-12')">B-12</div>
+            <div class="spot s-available" onclick="showBooking('B-13')">B-13</div>
+            <div class="spot s-occupied">B-14</div>
+            <div class="spot s-available" onclick="showBooking('B-15')">B-15</div>
+            <div class="spot s-available" onclick="showBooking('C-01')">C-01</div>
+            <div class="spot s-occupied">C-02</div>
+            <div class="spot s-available" onclick="showBooking('C-03')">C-03</div>
+            <div class="spot s-available" onclick="showBooking('C-04')">C-04</div>
+            <div class="spot s-available" onclick="showBooking('D-08')">D-08</div>
+            <div class="spot s-available" onclick="showBooking('D-09')">D-09</div>
+            <div class="spot s-occupied">D-10</div>
+            <div class="spot s-available" onclick="showBooking('D-11')">D-11</div>
+        </div>
+    </div>
+
+    <div id="pg-bills" class="page">
+        <div onclick="openPage('pg-home')" style="cursor:pointer; margin-bottom:15px;"><i class="fas fa-arrow-right"></i></div>
+        <h4>حجوزات غير مدفوعة</h4>
+        <div class="item-row" id="bill-x">
+            <div><strong>المطار - حجز مؤجل</strong><br><small>3 ساعات - 45 ريال</small></div>
+            <button class="btn-gold" style="width:80px; font-size:10px;" onclick="payItem('bill-x')">دفع</button>
+        </div>
+    </div>
+
+    <div id="pg-serv" class="page">
+        <div onclick="openPage('pg-home')" style="cursor:pointer; margin-bottom:15px;"><i class="fas fa-arrow-right"></i></div>
+        <h4>خدمات العناية</h4>
+        <div class="item-row">غسيل VIP (50 ريال) <button class="btn-gold" style="width:70px;" onclick="this.innerText='طلب ✅'">طلب</button></div>
+        <div class="item-row">شحن سريع (20 ريال) <button class="btn-gold" style="width:70px;" onclick="this.innerText='طلب ✅'">طلب</button></div>
+    </div>
+
+    <div id="pg-founder" class="page" style="background:var(--dark); color:white; text-align:center;">
+        <div onclick="openPage('pg-home')" style="cursor:pointer; text-align:right;"><i class="fas fa-arrow-right"></i></div>
+        <div style="margin-top:100px;">
+            <i class="fas fa-shield-heart" style="font-size:80px; color:var(--gold);"></i>
+            <h1 style="letter-spacing:10px;">رواف</h1>
+            <p>الرؤية | الإبداع | التنفيذ</p>
+            <p style="margin-top:100px; font-size:10px; opacity:0.3;">All Rights Reserved 2026</p>
+        </div>
+    </div>
+
+    <div id="pg-profile" class="page">
+        <div onclick="openPage('pg-home')" style="cursor:pointer;"><i class="fas fa-arrow-right"></i></div>
+        <div style="text-align:center; margin-top:20px;">
+            <div style="width:80px; height:80px; background:var(--gold); border-radius:50%; margin:auto; display:flex; align-items:center; justify-content:center; font-size:30px; color:var(--dark);">ن</div>
+            <h3>نورة العيسى</h3>
+            <div class="item-row">السيارة: مرسيدس</div>
+            <div class="item-row">اللوحة: ن ن ر 233</div>
+        </div>
+    </div>
+
+    <div id="book-modal" class="modal">
+        <h3 id="m-spot">الموقف</h3>
+        <p>السعر: <span id="m-price">15</span> ريال / ساعة</p>
+        <label>مدة الحجز (ساعات):</label>
+        <input type="number" id="h-count" value="1" min="1" max="24" style="width:100%; padding:10px; margin:10px 0;" oninput="updateTotal()">
+        <p>الإجمالي: <span id="m-total" style="color:var(--green); font-weight:bold;">15</span> ريال</p>
+        
+        <button class="btn btn-gold" onclick="finishBooking('مدفوع')">دفع حالياً</button>
+        <button class="btn btn-outline" onclick="finishBooking('مؤجل')">تأجيل الدفع</button>
+        <button class="btn" style="color:red;" onclick="closeModal()">إلغاء</button>
+    </div>
+
+</div>
+
+<script>
+    const hourlyRate = 15;
+
+    function closeSplash() { document.getElementById('splash').style.transform = 'scale(0)'; }
+
+    function openPage(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+        document.getElementById(id).classList.add('active-page');
+    }
+
+    function initMap(title) {
+        document.getElementById('loc-title').innerText = "مواقف " + title;
+        openPage('pg-map');
+    }
+
+    function showBooking(id) {
+        document.getElementById('m-spot').innerText = "حجز موقف: " + id;
+        document.getElementById('book-modal').classList.add('active');
+        updateTotal();
+    }
+
+    function closeModal() { document.getElementById('book-modal').classList.remove('active'); }
+
+    function updateTotal() {
+        const hours = document.getElementById('h-count').value;
+        document.getElementById('m-total').innerText = hours * hourlyRate;
+    }
+
+    function finishBooking(type) {
+        const total = document.getElementById('m-total').innerText;
+        if(type === 'مدفوع') {
+            alert("تم الحجز والدفع بنجاح: " + total + " ريال");
+        } else {
+            alert("تم الحجز بنجاح. يرجى سداد " + total + " ريال لاحقاً من قائمة الفواتير.");
+        }
+        closeModal();
+        openPage('pg-home');
+    }
+
+    function payItem(id) {
+        document.getElementById(id).innerHTML = "<p style='color:green; width:100%; text-align:center;'>تم الدفع بنجاح ✓</p>";
+        setTimeout(() => { document.getElementById(id).remove(); }, 1500);
+    }
+</script>
+
+</body>
+</html>
